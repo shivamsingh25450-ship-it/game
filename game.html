@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Car Racing Game</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #333;
+    }
+    #gameArea {
+      width: 400px;
+      height: 600px;
+      margin: auto;
+      background: #555;
+      position: relative;
+      overflow: hidden;
+      border: 4px solid white;
+    }
+    .car {
+      width: 50px;
+      height: 100px;
+      background: red;
+      position: absolute;
+      bottom: 20px;
+      left: 175px;
+      border-radius: 10px;
+    }
+    .enemy {
+      width: 50px;
+      height: 100px;
+      background: yellow;
+      position: absolute;
+      top: -120px;
+      border-radius: 10px;
+    }
+    .line {
+      width: 10px;
+      height: 100px;
+      background: white;
+      position: absolute;
+      left: 195px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="gameArea">
+  <div class="car" id="player"></div>
+</div>
+
+<script>
+let player = document.getElementById("player");
+let gameArea = document.getElementById("gameArea");
+
+let playerX = 175;
+let speed = 5;
+let gameRunning = true;
+
+// Move car
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft" && playerX > 0) {
+    playerX -= 20;
+  }
+  if (e.key === "ArrowRight" && playerX < 350) {
+    playerX += 20;
+  }
+  player.style.left = playerX + "px";
+});
+
+// Create enemy cars
+function createEnemy() {
+  let enemy = document.createElement("div");
+  enemy.classList.add("enemy");
+  enemy.style.left = Math.floor(Math.random() * 350) + "px";
+  gameArea.appendChild(enemy);
+
+  let enemyY = -120;
+
+  function moveEnemy() {
+    if (!gameRunning) return;
+
+    enemyY += speed;
+    enemy.style.top = enemyY + "px";
+
+    // Collision detection
+    let playerRect = player.getBoundingClientRect();
+    let enemyRect = enemy.getBoundingClientRect();
+
+    if (
+      playerRect.left < enemyRect.right &&
+      playerRect.right > enemyRect.left &&
+      playerRect.top < enemyRect.bottom &&
+      playerRect.bottom > enemyRect.top
+    ) {
+      alert("Game Over!");
+      gameRunning = false;
+      location.reload();
+    }
+
+    if (enemyY < 600) {
+      requestAnimationFrame(moveEnemy);
+    } else {
+      enemy.remove();
+    }
+  }
+
+  moveEnemy();
+}
+
+// Keep spawning enemies
+setInterval(() => {
+  if (gameRunning) createEnemy();
+}, 1500);
+
+</script>
+
+</body>
+</html>
